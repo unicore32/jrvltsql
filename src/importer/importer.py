@@ -74,6 +74,9 @@ def convert_record_types(record: dict, table_name: str) -> dict:
         return record
 
     converted = {}
+    preserve_blank_text_fields = set()
+    if table_name in {"TS_O1", "TS_SOKUHO_O1"}:
+        preserve_blank_text_fields.add("Kumi")
 
     for field_name, value in record.items():
         if field_name not in column_types:
@@ -81,8 +84,15 @@ def convert_record_types(record: dict, table_name: str) -> dict:
 
         col_type = column_types[field_name]
 
-        if value is None or (isinstance(value, str) and not value.strip()):
+        if value is None:
             converted[field_name] = None
+            continue
+
+        if isinstance(value, str) and not value.strip():
+            if col_type == "TEXT" and field_name in preserve_blank_text_fields:
+                converted[field_name] = ""
+            else:
+                converted[field_name] = None
             continue
 
         try:

@@ -86,3 +86,28 @@ def test_convert_record_types_maps_masked_numeric_to_null():
     )
 
     assert converted["Year"] is None
+
+
+def test_convert_record_types_preserves_blank_kumi_for_o1_timeseries():
+    """O1 time-series rows need blank Kumi to remain a valid text primary-key component."""
+    from src.importer.importer import convert_record_types
+
+    converted = convert_record_types(
+        {
+            "RecordSpec": "O1",
+            "Year": "2026",
+            "MonthDay": "0502",
+            "JyoCD": "04",
+            "Kaiji": "1",
+            "Nichiji": "1",
+            "RaceNum": "1",
+            "Umaban": "14",
+            "Kumi": "",
+            "HassoTime": "05012100",
+        },
+        "TS_O1",
+    )
+
+    assert converted["Year"] == 2026
+    assert converted["Kumi"] == ""
+    assert converted["Umaban"] == 14
